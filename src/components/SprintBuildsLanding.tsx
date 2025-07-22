@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { usePageContent } from "@/hooks/usePageContent";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -24,6 +25,10 @@ import {
 
 const SprintBuildsLanding = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { data: heroHeadline } = usePageContent('hero_headline');
+  const { data: heroSubhead } = usePageContent('hero_subhead');
+  const { data: ctaStartLabel } = usePageContent('cta_start_label');
+  const { data: ctaCallLabel } = usePageContent('cta_call_label');
 
   return (
     <div className="min-h-screen bg-background">
@@ -46,10 +51,10 @@ const SprintBuildsLanding = () => {
 
           <div className="flex items-center space-x-4">
             <Button variant="ghost" size="sm" className="hidden md:inline-flex">
-              Book Free Call
+              {ctaCallLabel}
             </Button>
             <Button size="sm" className="bg-gradient-primary shadow-elegant">
-              Start My Build
+              {ctaStartLabel}
             </Button>
           </div>
         </div>
@@ -65,26 +70,21 @@ const SprintBuildsLanding = () => {
             </Badge>
             
             <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold text-foreground mb-6 leading-tight">
-              From Idea to App in{" "}
-              <span className="bg-gradient-primary bg-clip-text text-transparent">
-                2 Weeks
-              </span>{" "}
-              — for $2,000 Flat
+              {heroHeadline}
             </h1>
-            
+
             <p className="text-xl md:text-2xl text-muted-foreground mb-8 max-w-3xl mx-auto leading-relaxed">
-              We scope it, build it, and ship it. You get a working MVP, internal tool, 
-              or AI-powered app — fast.
+              {heroSubhead}
             </p>
             
             <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
               <Button size="lg" className="bg-gradient-primary shadow-elegant text-lg px-8 py-4">
-                Start My Build
+                {ctaStartLabel}
                 <ArrowRight className="ml-2 w-5 h-5" />
               </Button>
               <Button variant="outline" size="lg" className="text-lg px-8 py-4">
                 <MessageSquare className="mr-2 w-5 h-5" />
-                Book a Free Scope Call
+                {ctaCallLabel}
               </Button>
             </div>
 
@@ -433,12 +433,12 @@ const SprintBuildsLanding = () => {
           
           <div className="flex flex-col sm:flex-row gap-4 justify-center mb-8">
             <Button size="lg" variant="secondary" className="text-lg px-8 py-4">
-              Start My Build
+              {ctaStartLabel}
               <ArrowRight className="ml-2 w-5 h-5" />
             </Button>
             <Button variant="outline" size="lg" className="text-lg px-8 py-4 border-white/20 text-white hover:bg-white/10">
               <MessageSquare className="mr-2 w-5 h-5" />
-              Free Consult
+              {ctaCallLabel}
             </Button>
           </div>
 
@@ -539,7 +539,7 @@ const SprintBuildsLanding = () => {
       {/* Mobile Sticky CTA */}
       <div className="fixed bottom-0 left-0 right-0 p-4 bg-background border-t md:hidden z-50">
         <Button className="w-full bg-gradient-primary shadow-elegant">
-          Start My Build - $2,000
+          {ctaStartLabel} - $2,000
         </Button>
       </div>
     </div>
