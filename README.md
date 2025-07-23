@@ -82,3 +82,11 @@ VITE_SUPABASE_ANON_KEY=<your-supabase-anon-key>
 ```
 
 These keys are used by the landing page to pull dynamic content from the `page_content` table. The site will fall back to default text if the table isn't reachable.
+
+Additional variables are needed for the intake and call flows:
+
+```bash
+VITE_ZAPIER_INTAKE_URL=<optional-zapier-webhook>
+VITE_EMAIL_WEBHOOK_URL=<optional-email-webhook>
+VITE_CAL_URL=<calcom-embed-url>
+```
