@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { usePageContent } from "@/hooks/usePageContent";
 import { Button } from "@/components/ui/button";
+import { Link } from "react-router-dom";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -50,11 +51,11 @@ const SprintBuildsLanding = () => {
           </nav>
 
           <div className="flex items-center space-x-4">
-            <Button variant="ghost" size="sm" className="hidden md:inline-flex">
-              {ctaCallLabel}
+            <Button asChild variant="ghost" size="sm" className="hidden md:inline-flex">
+              <Link to="/call">{ctaCallLabel}</Link>
             </Button>
-            <Button size="sm" className="bg-gradient-primary shadow-elegant">
-              {ctaStartLabel}
+            <Button asChild size="sm" className="bg-gradient-primary shadow-elegant">
+              <Link to="/start">{ctaStartLabel}</Link>
             </Button>
           </div>
         </div>
@@ -78,13 +79,17 @@ const SprintBuildsLanding = () => {
             </p>
             
             <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
-              <Button size="lg" className="bg-gradient-primary shadow-elegant text-lg px-8 py-4">
-                {ctaStartLabel}
-                <ArrowRight className="ml-2 w-5 h-5" />
+              <Button asChild size="lg" className="bg-gradient-primary shadow-elegant text-lg px-8 py-4">
+                <Link to="/start">
+                  {ctaStartLabel}
+                  <ArrowRight className="ml-2 w-5 h-5" />
+                </Link>
               </Button>
-              <Button variant="outline" size="lg" className="text-lg px-8 py-4">
-                <MessageSquare className="mr-2 w-5 h-5" />
-                {ctaCallLabel}
+              <Button asChild variant="outline" size="lg" className="text-lg px-8 py-4">
+                <Link to="/call">
+                  <MessageSquare className="mr-2 w-5 h-5" />
+                  {ctaCallLabel}
+                </Link>
               </Button>
             </div>
 
@@ -432,13 +437,17 @@ const SprintBuildsLanding = () => {
           </p>
           
           <div className="flex flex-col sm:flex-row gap-4 justify-center mb-8">
-            <Button size="lg" variant="secondary" className="text-lg px-8 py-4">
-              {ctaStartLabel}
-              <ArrowRight className="ml-2 w-5 h-5" />
+            <Button asChild size="lg" variant="secondary" className="text-lg px-8 py-4">
+              <Link to="/start">
+                {ctaStartLabel}
+                <ArrowRight className="ml-2 w-5 h-5" />
+              </Link>
             </Button>
-            <Button variant="outline" size="lg" className="text-lg px-8 py-4 border-white/20 text-white hover:bg-white/10">
-              <MessageSquare className="mr-2 w-5 h-5" />
-              {ctaCallLabel}
+            <Button asChild variant="outline" size="lg" className="text-lg px-8 py-4 border-white/20 text-white hover:bg-white/10">
+              <Link to="/call">
+                <MessageSquare className="mr-2 w-5 h-5" />
+                {ctaCallLabel}
+              </Link>
             </Button>
           </div>
 
@@ -538,8 +547,8 @@ const SprintBuildsLanding = () => {
 
       {/* Mobile Sticky CTA */}
       <div className="fixed bottom-0 left-0 right-0 p-4 bg-background border-t md:hidden z-50">
-        <Button className="w-full bg-gradient-primary shadow-elegant">
-          {ctaStartLabel} - $2,000
+        <Button asChild className="w-full bg-gradient-primary shadow-elegant">
+          <Link to="/start">{ctaStartLabel} - $2,000</Link>
         </Button>
       </div>
     </div>
