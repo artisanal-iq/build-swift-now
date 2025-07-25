@@ -129,7 +129,7 @@ export default function Start() {
               )} />
               <FormField control={form.control} name="hasDesigns" render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Do you have designs?</FormLabel>
+                  <FormLabel className="flex items-center gap-1">Do you have designs? <Info className="w-4 h-4" /></FormLabel>
                   <FormControl>
                     <select {...field} className="border p-2 rounded w-full">
                       <option value="figma">Yes - Full Figma File</option>
@@ -142,7 +142,7 @@ export default function Start() {
               {hasDesigns !== 'no' && (
                 <FormField control={form.control} name="designLink" render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Figma or design link</FormLabel>
+                    <FormLabel className="flex items-center gap-1">Figma or design link <Info className="w-4 h-4" /></FormLabel>
                     <FormControl>
                       <Input {...field} />
                     </FormControl>
@@ -156,7 +156,7 @@ export default function Start() {
             <div className="space-y-4">
               <FormField control={form.control} name="timeline" render={({ field }) => (
                 <FormItem>
-                  <FormLabel>When do you need it built?</FormLabel>
+                  <FormLabel className="flex items-center gap-1">When do you need it built? <Info className="w-4 h-4" /></FormLabel>
                   <FormControl>
                     <select {...field} className="border p-2 rounded w-full">
                       <option value="ASAP">ASAP (this week)</option>
@@ -169,7 +169,7 @@ export default function Start() {
               )} />
               <FormField control={form.control} name="budget" render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Your budget</FormLabel>
+                  <FormLabel className="flex items-center gap-1">Your budget <Info className="w-4 h-4" /></FormLabel>
                   <FormControl>
                     <select {...field} className="border p-2 rounded w-full">
                       <option value="$2k">$2k – MVP (Core Build)</option>
@@ -186,7 +186,7 @@ export default function Start() {
             <div className="space-y-4">
               <FormField control={form.control} name="features" render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Key features</FormLabel>
+                  <FormLabel className="flex items-center gap-1">Key features <Info className="w-4 h-4" /></FormLabel>
                   <FormDescription>E.g. "User login, dashboard, Stripe integration, admin panel"</FormDescription>
                   <FormControl>
                     <Textarea {...field} />
@@ -195,7 +195,7 @@ export default function Start() {
               )} />
               <FormField control={form.control} name="integrations" render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Needed integrations</FormLabel>
+                  <FormLabel className="flex items-center gap-1">Needed integrations <Info className="w-4 h-4" /></FormLabel>
                   <FormDescription>E.g. "OpenAI, Shopify, Zapier, Google Maps"</FormDescription>
                   <FormControl>
                     <Textarea {...field} />
@@ -250,12 +250,20 @@ export default function Start() {
             </div>
           )}
           <div className="flex justify-between">
-            {step > 0 && <Button type="button" variant="outline" onClick={back}>Back</Button>}
+            {step > 0 && (
+              <Button type="button" variant="secondary" onClick={back}>
+                Back
+              </Button>
+            )}
             {step < steps.length - 1 && (
-              <Button type="button" onClick={next}>Next</Button>
+              <Button type="button" variant="default" onClick={next}>
+                Next
+              </Button>
             )}
             {step === steps.length - 1 && (
-              <Button type="submit">Submit</Button>
+              <Button type="submit" variant="default">
+                Submit
+              </Button>
             )}
           </div>
         </form>
