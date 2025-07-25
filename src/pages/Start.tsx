@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
+import { Badge } from '@/components/ui/badge'
 import { Info } from 'lucide-react'
 import { supabase } from '@/lib/supabaseClient'
 
@@ -32,6 +33,7 @@ const steps = ['Tell us about your app', 'Timeline & Budget', 'Features & Integr
 export default function Start() {
   const [step, setStep] = useState(0)
   const [submitted, setSubmitted] = useState(false)
+  const [selectedPlan, setSelectedPlan] = useState<string | null>(null)
 
   const form = useForm<FormData>({
     resolver: zodResolver(schema),
@@ -53,19 +55,36 @@ export default function Start() {
 
   const hasDesigns = form.watch('hasDesigns')
 
+  useEffect(() => {
+    const plan = sessionStorage.getItem('selectedPlan')
+    if (plan) {
+      setSelectedPlan(plan)
+      if (plan === 'Standard Build') form.setValue('budget', '$2k')
+      if (plan === 'Launch Ready') form.setValue('budget', '$2.5k')
+      if (plan === 'Scaling Support') form.setValue('budget', '$2.75k')
+    }
+  }, [form])
+
   const next = () => setStep((s) => Math.min(s + 1, steps.length - 1))
   const back = () => setStep((s) => Math.max(s - 1, 0))
 
   const onSubmit = async (data: FormData) => {
+    const plan = sessionStorage.getItem('selectedPlan')
+    const payload = {
+      ...data,
+      selectedPlan: plan,
+      pricingPlanType: plan === 'Scaling Support' ? 'recurring' : 'flat'
+    }
+
     try {
-      await supabase.from('intake_forms').insert([{ ...data }])
+      await supabase.from('intake_forms').insert([payload])
     } catch (err) {
       console.error(err)
     }
 
     const zapUrl = import.meta.env.VITE_ZAPIER_INTAKE_URL
     if (zapUrl) {
-      fetch(zapUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }).catch(() => {})
+      fetch(zapUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) }).catch(() => {})
     }
 
     const emailUrl = import.meta.env.VITE_EMAIL_WEBHOOK_URL
@@ -75,9 +94,18 @@ export default function Start() {
 
     const slackUrl = import.meta.env.VITE_SLACK_WEBHOOK_URL
     if (slackUrl) {
-      const text = `New intake from ${data.fullName} - ${data.budget} - ${data.timeline}\n${data.idea}`
+      const text = `New intake from ${data.fullName} - ${plan ?? 'No plan'} - ${data.budget} - ${data.timeline}\n${data.idea}`
       fetch(slackUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) }).catch(() => {})
+      if (plan === 'Scaling Support') {
+        fetch(slackUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: '⚠️ Scaling Support requested from new client' })
+        }).catch(() => {})
+      }
     }
+
+    sessionStorage.removeItem('selectedPlan')
 
     setSubmitted(true)
   }
@@ -154,6 +182,9 @@ export default function Start() {
           )}
           {step === 1 && (
             <div className="space-y-4">
+              {selectedPlan && (
+                <Badge className="mb-2">🚀 {selectedPlan} selected</Badge>
+              )}
               <FormField control={form.control} name="timeline" render={({ field }) => (
                 <FormItem>
                   <FormLabel className="flex items-center gap-1">When do you need it built? <Info className="w-4 h-4" /></FormLabel>

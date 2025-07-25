@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { usePageContent } from "@/hooks/usePageContent";
 import { Button } from "@/components/ui/button";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { toast } from "@/components/ui/sonner";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -30,6 +31,13 @@ const SprintBuildsLanding = () => {
   const { data: heroSubhead } = usePageContent('hero_subhead');
   const { data: ctaStartLabel } = usePageContent('cta_start_label');
   const { data: ctaCallLabel } = usePageContent('cta_call_label');
+  const navigate = useNavigate();
+
+  const handlePlanSelect = (plan: string) => {
+    sessionStorage.setItem('selectedPlan', plan);
+    toast('✅ Plan selected. Redirecting to intake form...');
+    navigate('/start');
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -287,7 +295,11 @@ const SprintBuildsLanding = () => {
                   <CheckCircle className="w-5 h-5 text-success" />
                   <span>14-Day Bug Fix Guarantee</span>
                 </div>
-                <Button className="w-full mt-6" variant="outline">
+                <Button
+                  className="w-full mt-6"
+                  variant="outline"
+                  onClick={() => handlePlanSelect('Standard Build')}
+                >
                   Choose Standard
                 </Button>
               </CardContent>
@@ -323,7 +335,10 @@ const SprintBuildsLanding = () => {
                   <CheckCircle className="w-5 h-5 text-success" />
                   <span>Performance Optimization</span>
                 </div>
-                <Button className="w-full mt-6 bg-gradient-primary shadow-elegant">
+                <Button
+                  className="w-full mt-6 bg-gradient-primary shadow-elegant"
+                  onClick={() => handlePlanSelect('Launch Ready')}
+                >
                   Choose Launch Ready
                 </Button>
               </CardContent>
@@ -356,7 +371,11 @@ const SprintBuildsLanding = () => {
                   <CheckCircle className="w-5 h-5 text-success" />
                   <span>Analytics & Monitoring</span>
                 </div>
-                <Button className="w-full mt-6" variant="outline">
+                <Button
+                  className="w-full mt-6"
+                  variant="outline"
+                  onClick={() => handlePlanSelect('Scaling Support')}
+                >
                   Choose Scaling
                 </Button>
               </CardContent>
