@@ -443,7 +443,12 @@ const SprintBuildsLanding = () => {
                 <ArrowRight className="ml-2 w-5 h-5" />
               </Link>
             </Button>
-            <Button asChild variant="outline" size="lg" className="text-lg px-8 py-4 border-white/20 text-white hover:bg-white/10">
+            <Button
+              asChild
+              variant="outline"
+              size="lg"
+              className="text-lg px-8 py-4 bg-transparent border-white/20 text-white hover:bg-white/10"
+            >
               <Link to="/call">
                 <MessageSquare className="mr-2 w-5 h-5" />
                 {ctaCallLabel}
