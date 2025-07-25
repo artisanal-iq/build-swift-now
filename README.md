@@ -76,4 +76,5 @@ VITE_ZAPIER_INTAKE_URL=<optional-zapier-webhook>
 VITE_EMAIL_WEBHOOK_URL=<optional-email-webhook>
 VITE_CAL_URL=<calcom-embed-url>
 VITE_NEWSLETTER_WEBHOOK_URL=<optional-newsletter-endpoint>
+VITE_SLACK_WEBHOOK_URL=<optional-slack-webhook>
 ```
