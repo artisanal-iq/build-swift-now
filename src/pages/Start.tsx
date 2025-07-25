@@ -2,27 +2,32 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from '@/components/ui/form'
+import { Form, FormField, FormItem, FormLabel, FormControl, FormDescription, FormMessage } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Button } from '@/components/ui/button'
+import { Progress } from '@/components/ui/progress'
+import { Info } from 'lucide-react'
 import { supabase } from '@/lib/supabaseClient'
 
 const schema = z.object({
   idea: z.string().min(10),
   targetUsers: z.string().min(2),
-  hasDesigns: z.enum(['yes','no']),
+  hasDesigns: z.enum(['figma', 'sketch', 'no']),
   designLink: z.string().url().optional().or(z.literal('')),
   timeline: z.string().min(1),
   budget: z.string().min(1),
+  fullName: z.string().min(2),
   email: z.string().email(),
+  company: z.string().optional(),
+  referral: z.string().optional(),
   features: z.string().optional(),
   integrations: z.string().optional()
 })
 
 type FormData = z.infer<typeof schema>
 
-const steps = ['Idea', 'Timeline & Budget', 'Details', 'Contact']
+const steps = ['Tell us about your app', 'Timeline & Budget', 'Features & Integrations', 'Contact Info']
 
 export default function Start() {
   const [step, setStep] = useState(0)
@@ -37,7 +42,10 @@ export default function Start() {
       designLink: '',
       timeline: '',
       budget: '',
+      fullName: '',
       email: '',
+      company: '',
+      referral: '',
       features: '',
       integrations: ''
     }
@@ -65,28 +73,44 @@ export default function Start() {
       fetch(emailUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: data.email }) }).catch(() => {})
     }
 
+    const slackUrl = import.meta.env.VITE_SLACK_WEBHOOK_URL
+    if (slackUrl) {
+      const text = `New intake from ${data.fullName} - ${data.budget} - ${data.timeline}\n${data.idea}`
+      fetch(slackUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) }).catch(() => {})
+    }
+
     setSubmitted(true)
   }
 
   if (submitted) {
+    const calUrl = import.meta.env.VITE_CAL_URL
     return (
       <div className="container mx-auto p-6 text-center">
-        <h2 className="text-2xl font-bold mb-4">Thanks for submitting!</h2>
-        <p>We\'ll review your info and email you next steps shortly.</p>
+        <h2 className="text-2xl font-bold mb-4">🎉 Thanks! You're in the pipeline. We'll be in touch within 24 hours.</h2>
+        {calUrl ? (
+          <iframe src={calUrl} className="w-full h-[600px] border-none" />
+        ) : (
+          <Button asChild className="mt-4">
+            <a href="/call">Book a Scoping Call</a>
+          </Button>
+        )}
       </div>
     )
   }
 
   return (
     <div className="container mx-auto p-6 max-w-2xl">
-      <h1 className="text-3xl font-bold mb-6">Start My Build</h1>
+      <h1 className="text-3xl font-bold">Start My Build</h1>
+      <h2 className="text-lg text-muted-foreground mb-4">Step {step + 1}: {steps[step]}</h2>
+      <Progress value={(step / (steps.length - 1)) * 100} className="mb-6" />
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
           {step === 0 && (
-            <div className="space-y-4">
+            <div className="space-y-4 animate-fade-in">
               <FormField control={form.control} name="idea" render={({ field }) => (
                 <FormItem>
                   <FormLabel>What\'s your app idea?</FormLabel>
+                  <FormDescription>E.g. "An AI-powered grocery list that syncs with Instacart"</FormDescription>
                   <FormControl>
                     <Textarea {...field} />
                   </FormControl>
@@ -96,6 +120,7 @@ export default function Start() {
               <FormField control={form.control} name="targetUsers" render={({ field }) => (
                 <FormItem>
                   <FormLabel>Who\'s the target user?</FormLabel>
+                  <FormDescription>E.g. "Busy parents, small business owners, Shopify store managers"</FormDescription>
                   <FormControl>
                     <Input {...field} />
                   </FormControl>
@@ -107,13 +132,14 @@ export default function Start() {
                   <FormLabel>Do you have designs?</FormLabel>
                   <FormControl>
                     <select {...field} className="border p-2 rounded w-full">
-                      <option value="yes">Yes</option>
+                      <option value="figma">Yes - Full Figma File</option>
+                      <option value="sketch">Yes - Rough Sketch</option>
                       <option value="no">No</option>
                     </select>
                   </FormControl>
                 </FormItem>
               )} />
-              {hasDesigns === 'yes' && (
+              {hasDesigns !== 'no' && (
                 <FormField control={form.control} name="designLink" render={({ field }) => (
                   <FormItem>
                     <FormLabel>Figma or design link</FormLabel>
@@ -133,9 +159,10 @@ export default function Start() {
                   <FormLabel>When do you need it built?</FormLabel>
                   <FormControl>
                     <select {...field} className="border p-2 rounded w-full">
-                      <option value="ASAP">ASAP</option>
-                      <option value="1-3 months">1-3 months</option>
-                      <option value="3+ months">3+ months</option>
+                      <option value="ASAP">ASAP (this week)</option>
+                      <option value="2 weeks">Within 2 weeks</option>
+                      <option value="next month">Next month</option>
+                      <option value="flexible">Flexible</option>
                     </select>
                   </FormControl>
                 </FormItem>
@@ -145,9 +172,10 @@ export default function Start() {
                   <FormLabel>Your budget</FormLabel>
                   <FormControl>
                     <select {...field} className="border p-2 rounded w-full">
-                      <option value="$2k">$2k (MVP Package)</option>
-                      <option value="$5k">$5k+</option>
-                      <option value="$10k">$10k+</option>
+                      <option value="$2k">$2k – MVP (Core Build)</option>
+                      <option value="$2.5k">$2.5k – MVP + Launch Ready</option>
+                      <option value="$2.75k">$2.75k – MVP + Launch & Scaling</option>
+                      <option value="not sure">Not sure yet</option>
                     </select>
                   </FormControl>
                 </FormItem>
@@ -159,6 +187,7 @@ export default function Start() {
               <FormField control={form.control} name="features" render={({ field }) => (
                 <FormItem>
                   <FormLabel>Key features</FormLabel>
+                  <FormDescription>E.g. "User login, dashboard, Stripe integration, admin panel"</FormDescription>
                   <FormControl>
                     <Textarea {...field} />
                   </FormControl>
@@ -167,6 +196,7 @@ export default function Start() {
               <FormField control={form.control} name="integrations" render={({ field }) => (
                 <FormItem>
                   <FormLabel>Needed integrations</FormLabel>
+                  <FormDescription>E.g. "OpenAI, Shopify, Zapier, Google Maps"</FormDescription>
                   <FormControl>
                     <Textarea {...field} />
                   </FormControl>
@@ -175,14 +205,46 @@ export default function Start() {
             </div>
           )}
           {step === 3 && (
-            <div className="space-y-4">
+            <div className="space-y-4 animate-fade-in">
+              <FormField control={form.control} name="fullName" render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Full name</FormLabel>
+                  <FormControl>
+                    <Input {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )} />
               <FormField control={form.control} name="email" render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Your email</FormLabel>
+                  <FormLabel>Email</FormLabel>
                   <FormControl>
                     <Input type="email" {...field} />
                   </FormControl>
                   <FormMessage />
+                </FormItem>
+              )} />
+              <FormField control={form.control} name="company" render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="flex items-center gap-1">Company or website <Info className="w-4 h-4" /></FormLabel>
+                  <FormControl>
+                    <Input {...field} />
+                  </FormControl>
+                </FormItem>
+              )} />
+              <FormField control={form.control} name="referral" render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="flex items-center gap-1">How did you hear about us? <Info className="w-4 h-4" /></FormLabel>
+                  <FormControl>
+                    <select {...field} className="border p-2 rounded w-full">
+                      <option value="">Select one</option>
+                      <option value="Referral">Referral</option>
+                      <option value="Twitter">Twitter</option>
+                      <option value="Google">Google</option>
+                      <option value="LinkedIn">LinkedIn</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </FormControl>
                 </FormItem>
               )} />
             </div>
