@@ -43,7 +43,7 @@ const Messages = () => {
     <div>
       <h2 className="text-xl font-semibold mb-2">Messages</h2>
       <div className="space-y-2 mb-2">
-        {data?.map((m: any) => (
+        {data?.map((m: { id: string; content: string }) => (
           <div key={m.id} className="border p-2 rounded">
             <p className="text-sm">{m.content}</p>
           </div>
