@@ -1,0 +1,42 @@
+# build-swift-now — local development & production orchestration
+services:
+  # ── Frontend ────────────────────────────────────────────────────
+  frontend:
+    container_name: bsn-frontend
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+    environment:
+      - VITE_API_URL=http://localhost:3001/api
+    depends_on:
+      backend:
+        condition: service_started
+    networks:
+      - bsn-network
+
+  # ── Backend API ─────────────────────────────────────────────────
+  backend:
+    container_name: bsn-backend
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    ports:
+      - "${BACKEND_PORT:-3001}:3001"
+    environment:
+      - PORT=3001
+      - NODE_ENV=production
+      - CLIENT_ORIGIN=http://localhost:${FRONTEND_PORT:-8080}
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3001/api/health"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    networks:
+      - bsn-network
+
+networks:
+  bsn-network:
+    driver: bridge

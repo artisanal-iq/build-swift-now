@@ -6,30 +6,87 @@ on:
 
 env:
   NODE_VERSION: "20"
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}
 
 jobs:
+  build-and-push:
+    name: Build & Push Docker Images
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract metadata for frontend
+        id: meta-frontend
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}-frontend
+          tags: |
+            type=sha,prefix=
+            type=ref,event=branch
+
+      - name: Extract metadata for backend
+        id: meta-backend
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}-backend
+          tags: |
+            type=sha,prefix=
+            type=ref,event=branch
+
+      - name: Build and push frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          tags: ${{ steps.meta-frontend.outputs.tags }}
+          labels: ${{ steps.meta-frontend.outputs.labels }}
+
+      - name: Build and push backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./server
+          file: ./server/Dockerfile
+          push: true
+          tags: ${{ steps.meta-backend.outputs.tags }}
+          labels: ${{ steps.meta-backend.outputs.labels }}
+
   deploy:
     name: Deploy to Production
     runs-on: ubuntu-latest
     environment: production
+    needs: build-and-push
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: "npm"
-      - name: Install dependencies
-        run: npm ci
-      - name: Build for production
-        run: npm run build
+
       - name: Deploy
-        run: echo "Deploy step — replace with actual deployment command"
-        # TODO: Add real deployment (e.g., rsync to VPS, docker push, Vercel deploy)
+        run: |
+          echo "Deploy step — replace with actual deployment command"
+          echo "  Frontend image: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}-frontend"
+          echo "  Backend image:  ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}-backend"
+        # TODO: Add real deployment (e.g., docker stack deploy, helm upgrade, SSH pull)
+
       - name: Health check
-        run: echo "Health check — replace with actual health endpoint check"
+        run: |
+          echo "Health check — replace with actual endpoint check"
+          echo "  curl https://your-deployed-url.com/api/health"
         # TODO: Replace with curl health endpoint after deployment
+
       - name: Smoke test
-        run: echo "Smoke test — replace with actual smoke test suite"
+        run: |
+          echo "Smoke test — replace with actual smoke test suite"
         # TODO: Replace with actual smoke test commands
 
   rollback:
@@ -40,5 +97,7 @@ jobs:
     if: failure()
     steps:
       - name: Rollback to last known good
-        run: echo "Rollback initiated — reverting to previous deployment"
+        run: |
+          echo "Rollback initiated — reverting to previous deployment"
+          echo "  docker service update --image <previous-tag>"
         # TODO: Implement actual rollback logic (e.g., Docker tag revert, k8s rollout undo)
