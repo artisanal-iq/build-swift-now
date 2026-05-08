@@ -1,0 +1,14 @@
+# Code owners are automatically requested for PR review
+# Each line is a file pattern followed by owner(s)
+
+# Default owners - CTO reviews everything
+* @artisanal-iq
+
+# CI/CD changes - CTO must review
+.github/workflows/ @artisanal-iq
+
+# Documentation
+docs/ @artisanal-iq
+
+# Security-sensitive files
+.github/workflows/deploy.yml @artisanal-iq
