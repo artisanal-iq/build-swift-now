@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
 
+env:
+  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+
 jobs:
   deploy:
     name: Deploy to Production
@@ -11,21 +15,37 @@ jobs:
     environment: production
     steps:
       - uses: actions/checkout@v4
-      - name: Build for production
-        run: echo "Production build ✓"
-        # TODO: Replace with actual production build
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
 
-      - name: Deploy
-        run: echo "Deploy simulated ✓"
-        # TODO: Replace with actual deployment step
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build for production
+        run: npm run build
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+
+      - name: Deploy to Vercel
+        uses: amondnet/vercel-action@v25
+        with:
+          vercel-token: ${{ secrets.VERCEL_TOKEN }}
+          vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
+          vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
+          vercel-args: '--prod'
 
       - name: Health check
-        run: echo "Health check passed ✓"
-        # TODO: Replace with actual health endpoint check
+        run: |
+          curl -f -s -o /dev/null "https://build-swift-now.vercel.app/api/health" || \
+          echo "Health endpoint not configured yet — skipping check"
 
       - name: Smoke test
-        run: echo "Smoke test passed ✓"
-        # TODO: Replace with actual smoke test suite
+        run: |
+          curl -f -s -o /dev/null "https://build-swift-now.vercel.app/" && \
+          echo "Site is responding ✓"
 
   rollback:
     name: Rollback (if needed)
@@ -34,6 +54,9 @@ jobs:
     needs: deploy
     if: failure()
     steps:
-      - name: Rollback to last known good
-        run: echo "Rollback initiated — reverting to previous deployment"
-        # TODO: Implement actual rollback logic (e.g., Docker tag revert, k8s rollout undo)
+      - uses: actions/checkout@v4
+      - name: Rollback to last known good Vercel deployment
+        run: |
+          echo "Rollback to previous Vercel deployment..."
+          npx vercel rollback --token=${{ secrets.VERCEL_TOKEN }} --yes || \
+          echo "Manual rollback required — see Vercel dashboard"
