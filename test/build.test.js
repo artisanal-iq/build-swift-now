@@ -62,9 +62,13 @@ describe("build-swift-now project scaffold", () => {
     assert.ok(existsSync(resolve(ROOT, "scripts/setup-branch-protection.sh")));
   });
 
-  it("has Supabase schemas", () => {
-    assert.ok(existsSync(resolve(ROOT, "supabase/blog_posts.sql")));
-    assert.ok(existsSync(resolve(ROOT, "supabase/newsletter_signups.sql")));
+  it("has Supabase migrations", () => {
+    assert.ok(existsSync(resolve(ROOT, "supabase/migrations/00001_init.sql")));
+    assert.ok(existsSync(resolve(ROOT, "supabase/migrations/00002_blog_posts.sql")));
+  });
+
+  it("has Supabase seed data", () => {
+    assert.ok(existsSync(resolve(ROOT, "supabase/seed.sql")));
   });
 
   it("has Vercel deployment configuration", () => {
