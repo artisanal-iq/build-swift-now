@@ -2,6 +2,24 @@
 
 These rules should be configured in the GitHub repository settings under **Settings > Branches > Add branch protection rule**.
 
+## Required PAT Permissions
+
+The GitHub Personal Access Token (PAT) used for CI/CD operations must have the following
+**fine-grained repository permissions**:
+
+| Permission          | Level  | Purpose                                   |
+|---------------------|--------|-------------------------------------------|
+| Administration      | Write  | Apply branch protection rules             |
+| Actions secrets     | Write  | Manage CI/CD secrets in GitHub Actions    |
+| Contents            | Write  | Push code, create releases                |
+| Metadata            | Read   | Required (auto-granted with any token)    |
+| Pull requests       | Write  | Create/update PRs via automation          |
+| Commit statuses     | Write  | Report CI status to PRs                   |
+
+> **Security note:** Never hardcode the PAT in git remote URLs or source code.
+> Use `gh auth login --with-token` or the `GITHUB_TOKEN` environment variable.
+> See `scripts/rotate-github-pat.sh` for the full setup procedure.
+
 ## `main` Branch Protection
 
 | Setting | Value |

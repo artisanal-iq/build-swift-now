@@ -1,15 +1,23 @@
 #!/usr/bin/env bash
 # setup-branch-protection.sh
 #
-# Configure branch protection rules on main and develop for build-swift-now.
-# Requires a GitHub PAT with "Administration: write" permission on the repo.
+# Configure branch protection rules on main and develop for build-swift-now,
+# and set up required GitHub Actions secrets.
+#
+# REQUIRED PAT PERMISSIONS:
+#   - Administration: write   (for branch protection rules)
+#   - Actions secrets: write  (for setting CI/CD secrets)
+#   - Contents: write         (for pushing code)
 #
 # Usage:
-#   GITHUB_TOKEN=ghp_xxx ./scripts/setup-branch-protection.sh
-#
-# Alternatively:
-#   gh auth login --with-token < ghp_token.txt
+#   gh auth login --with-token < pat_token.txt
 #   ./scripts/setup-branch-protection.sh
+#
+# Or set GITHUB_TOKEN / GH_TOKEN environment variable:
+#   GITHUB_TOKEN=github_pat_xxx ./scripts/setup-branch-protection.sh
+#
+# To generate a properly-scoped PAT, run:
+#   ./scripts/rotate-github-pat.sh
 
 set -euo pipefail
 
@@ -20,10 +28,12 @@ if ! command -v gh &>/dev/null; then
   exit 1
 fi
 
-echo "=== Branch Protection Setup for $REPO ==="
+echo "=== Branch Protection & Secrets Setup for $REPO ==="
 echo
 
-# --- Protect main ---
+# --------------------------------------------------
+# 1. Branch Protection: main
+# --------------------------------------------------
 echo "Setting branch protection on 'main'..."
 if gh api "repos/$REPO/branches/main/protection" --method PUT \
   --field required_status_checks='{"strict":true,"contexts":["lint","typecheck","test","build"]}' \
@@ -37,7 +47,9 @@ fi
 
 echo
 
-# --- Protect develop ---
+# --------------------------------------------------
+# 2. Branch Protection: develop
+# --------------------------------------------------
 echo "Setting branch protection on 'develop'..."
 if gh api "repos/$REPO/branches/develop/protection" --method PUT \
   --field required_status_checks='{"strict":true,"contexts":["lint","test"]}' \
@@ -50,4 +62,25 @@ else
 fi
 
 echo
+
+# --------------------------------------------------
+# 3. GitHub Actions Secrets
+# --------------------------------------------------
+echo "Setting up GitHub Actions secrets..."
+
+# Deploy webhook secret (used by deploy workflow)
+if [ -z "${DEPLOY_WEBHOOK_SECRET:-}" ]; then
+  warn "DEPLOY_WEBHOOK_SECRET not set — skip deploy webhook secret"
+else
+  if gh secret set DEPLOY_WEBHOOK_SECRET --body "$DEPLOY_WEBHOOK_SECRET" --repo "$REPO" 2>/dev/null; then
+    echo "  ✅ DEPLOY_WEBHOOK_SECRET set"
+  else
+    echo "  ❌ Failed. Check PAT has 'Actions secrets: write' permission."
+  fi
+fi
+
+echo
 echo "=== Done ==="
+
+# Helper: print a warning message without exiting (set -e compat)
+warn() { echo "  ⚠  $*" >&2; }

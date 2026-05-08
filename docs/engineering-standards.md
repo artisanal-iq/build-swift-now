@@ -85,9 +85,28 @@ Every merge to `main` additionally triggers:
 
 - **Least privilege** — grant minimum access for each component
 - No secrets in code — use environment variables or injected credentials
+- No PAT tokens in git remote URLs — use `gh auth login` or credential helpers instead
+- PATs must use fine-grained repository permissions with the minimum scope needed
 - Validate all user input at every boundary
 - Keep dependencies updated (Dependabot alerts: respond within 48h)
 - Any security-sensitive change requires CTO review
+
+### PAT Permission Requirements
+
+The `build-swift-now` CI/CD pipeline requires a GitHub fine-grained PAT with these
+repository permissions:
+
+| Permission          | Level  | Purpose                                   |
+|---------------------|--------|-------------------------------------------|
+| Administration      | Write  | Apply branch protection rules             |
+| Actions secrets     | Write  | Manage CI/CD secrets in GitHub Actions    |
+| Contents            | Write  | Push code, create releases                |
+| Metadata            | Read   | Required (auto-granted)                   |
+| Pull requests       | Write  | Create/update PRs via automation          |
+| Commit statuses     | Write  | Report CI status to PRs                   |
+
+Use `scripts/rotate-github-pat.sh` to rotate tokens when they expire or when permissions
+need updating. Never embed the PAT directly in configuration files.
 
 ---
 
