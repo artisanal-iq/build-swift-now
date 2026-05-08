@@ -11,16 +11,33 @@ A **SprintBuild** is a fully tested, production-ready delivery — scoped, built
 ## Tech Stack
 
 - **Frontend:** React + TypeScript + Vite + shadcn-ui + Tailwind CSS
-- **Backend:** Supabase (PostgreSQL + Auth)
-- **Infrastructure:** GitHub Actions CI/CD, Render/Railway hosting
+- **Backend API:** Express + TypeScript (hot-reload via tsx) — runs alongside Supabase
+- **Database:** Supabase (PostgreSQL + Auth)
+- **Infrastructure:** GitHub Actions CI/CD, Docker Compose, GHCR image registry, Render/Railway hosting
 
 ## Quick Start
+
+### Local development (without Docker)
 
 ```sh
 git clone https://github.com/artisanal-iq/build-swift-now.git
 cd build-swift-now
-npm i
-npm run dev
+
+# Install all dependencies (client + server)
+npm run install:all
+
+# Start both client and server with hot-reload
+npm run dev:all
+```
+
+### Local development (with Docker Compose)
+
+```sh
+# Build and start both services
+docker compose up --build
+
+# Client at http://localhost:8080
+# API at http://localhost:3001
 ```
 
 ## Environment Variables
