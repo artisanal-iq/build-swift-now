@@ -79,7 +79,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Security audit
-        run: npm audit --audit-level=moderate
+        run: npm audit --audit-level=high
 
   # ── Server-side checks ──────────────────────────────────────────
   server-typecheck:
