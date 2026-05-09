@@ -3,6 +3,8 @@
  * Extend this file as the API surface grows.
  */
 
+export * from './database.js';
+
 export interface HealthResponse {
   status: string;
   uptime: number;

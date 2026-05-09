@@ -10,7 +10,7 @@ const EmailCaptureForm = () => {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
     try {
-      await supabase.from('newsletter_signups').insert([{ email }])
+      await supabase.from('newsletter_subscribers').insert([{ email }])
     } catch (err) {
       console.error(err)
     }

@@ -78,6 +78,8 @@ describe("Database infrastructure", () => {
   it("has numbered SQL migrations in supabase/migrations/", () => {
     assert.ok(existsSync(resolve(ROOT, "supabase/migrations/00001_init.sql")));
     assert.ok(existsSync(resolve(ROOT, "supabase/migrations/00002_blog_posts.sql")));
+    assert.ok(existsSync(resolve(ROOT, "supabase/migrations/00003_complete_schema.sql")));
+    assert.ok(existsSync(resolve(ROOT, "supabase/migrations/00004_extend_schema.sql")));
   });
 
   it("init migration creates core tables with RLS policies", () => {
@@ -102,6 +104,31 @@ describe("Database infrastructure", () => {
     assert.ok(content.includes("blog_posts"));
     assert.ok(content.includes("CREATE INDEX"));
     assert.ok(content.includes("RLS"));
+  });
+
+  it("complete schema migration adds intake_forms, prequal_forms, sprints, faqs, and newsletter_subscribers", () => {
+    const content = readFileSync(
+      resolve(ROOT, "supabase/migrations/00003_complete_schema.sql"),
+      "utf8",
+    );
+    assert.ok(content.includes("intake_forms"));
+    assert.ok(content.includes("prequal_forms"));
+    assert.ok(content.includes("sprints"));
+    assert.ok(content.includes("faqs"));
+    assert.ok(content.includes("newsletter_subscribers"));
+    assert.ok(content.includes("ROW LEVEL SECURITY"));
+  });
+
+  it("extend schema migration adds payments, prd_documents, and user_profiles tables", () => {
+    const content = readFileSync(
+      resolve(ROOT, "supabase/migrations/00004_extend_schema.sql"),
+      "utf8",
+    );
+    assert.ok(content.includes("payments"));
+    assert.ok(content.includes("prd_documents"));
+    assert.ok(content.includes("user_profiles"));
+    assert.ok(content.includes("ROW LEVEL SECURITY"));
+    assert.ok(content.includes("CREATE INDEX"));
   });
 
   it("has a seed.sql file for demo data", () => {
