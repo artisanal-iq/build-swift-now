@@ -2,7 +2,12 @@
 -- Run after migrations: psql $DATABASE_URL -f supabase/seed.sql
 
 -- ── Default page content blocks ──────────────────────────────────
+-- Keys used by src/hooks/usePageContent.ts
 INSERT INTO page_content (page, block, content, key, value) VALUES
+  ('home', 'hero_headline', 'From Idea to App in 2 Weeks — for $2,000 Flat', 'hero_headline', 'From Idea to App in 2 Weeks — for $2,000 Flat'),
+  ('home', 'hero_subhead', 'We scope it, build it, and ship it. You get a working MVP, internal tool, or AI-powered app — fast.', 'hero_subhead', 'We scope it, build it, and ship it. You get a working MVP, internal tool, or AI-powered app — fast.'),
+  ('home', 'cta_start_label', 'Start My Build', 'cta_start_label', 'Start My Build'),
+  ('home', 'cta_call_label', 'Book a Free Scope Call', 'cta_call_label', 'Book a Free Scope Call'),
   ('home', 'hero_title', 'Build Your MVP in 14 Days', 'home_hero_title', 'Build Your MVP in 14 Days'),
   ('home', 'hero_subtitle', 'From idea to production-ready software — flat fee, fixed timeline, no surprises.', 'home_hero_subtitle', 'From idea to production-ready software — flat fee, fixed timeline, no surprises.'),
   ('home', 'cta_primary', 'Start My Build', 'home_cta_primary', 'Start My Build'),

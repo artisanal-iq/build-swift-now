@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { usePageContent } from "@/hooks/usePageContent";
+import { useFAQs } from "@/hooks/useFAQs";
 import { Button } from "@/components/ui/button";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "@/components/ui/sonner";
@@ -32,6 +33,7 @@ const SprintBuildsLanding = () => {
   const { data: ctaStartLabel } = usePageContent('cta_start_label');
   const { data: ctaCallLabel } = usePageContent('cta_call_label');
   const navigate = useNavigate();
+  const { data: faqs, isLoading: faqsLoading } = useFAQs();
 
   const handlePlanSelect = (plan: string) => {
     sessionStorage.setItem('selectedPlan', plan);
@@ -502,43 +504,26 @@ const SprintBuildsLanding = () => {
           </div>
 
           <div className="max-w-3xl mx-auto">
-            <Accordion type="single" collapsible className="space-y-4">
-              <AccordionItem value="item-1" className="border border-border rounded-lg px-6">
-                <AccordionTrigger className="text-left">
-                  What if I need more features after the initial build?
-                </AccordionTrigger>
-                <AccordionContent className="text-muted-foreground">
-                  No problem! We offer additional feature development at $500 per feature or you can upgrade to our Scaling Support plan for ongoing development at $2,750/month.
-                </AccordionContent>
-              </AccordionItem>
-
-              <AccordionItem value="item-2" className="border border-border rounded-lg px-6">
-                <AccordionTrigger className="text-left">
-                  Do I own the code and can I make changes myself?
-                </AccordionTrigger>
-                <AccordionContent className="text-muted-foreground">
-                  Absolutely. You get full source code ownership with complete documentation. The code is clean, well-commented, and built with standard frameworks so any developer can maintain it.
-                </AccordionContent>
-              </AccordionItem>
-
-              <AccordionItem value="item-3" className="border border-border rounded-lg px-6">
-                <AccordionTrigger className="text-left">
-                  What technology stacks do you use?
-                </AccordionTrigger>
-                <AccordionContent className="text-muted-foreground">
-                  We primarily use React, Next.js, Node.js, and modern databases like Supabase or PostgreSQL. For AI features, we integrate with OpenAI, Claude, and other leading APIs. We choose the best stack for your specific needs.
-                </AccordionContent>
-              </AccordionItem>
-
-              <AccordionItem value="item-4" className="border border-border rounded-lg px-6">
-                <AccordionTrigger className="text-left">
-                  Can I get help after the app launches?
-                </AccordionTrigger>
-                <AccordionContent className="text-muted-foreground">
-                  Yes! Every project includes a 14-day bug fix guarantee. After that, you can get ongoing support through our Scaling Support plan or purchase individual updates as needed.
-                </AccordionContent>
-              </AccordionItem>
-            </Accordion>
+            {faqsLoading ? (
+              <div className="text-center text-muted-foreground py-8">Loading FAQs...</div>
+            ) : faqs && faqs.length > 0 ? (
+              <Accordion type="single" collapsible className="space-y-4">
+                {faqs.map((faq) => (
+                  <AccordionItem key={faq.id} value={faq.id} className="border border-border rounded-lg px-6">
+                    <AccordionTrigger className="text-left">
+                      {faq.question}
+                    </AccordionTrigger>
+                    <AccordionContent className="text-muted-foreground">
+                      {faq.answer}
+                    </AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
+            ) : (
+              <div className="text-center text-muted-foreground py-8">
+                No FAQs available yet. Check back soon.
+              </div>
+            )}
           </div>
         </div>
       </section>
