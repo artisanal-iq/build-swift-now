@@ -1,0 +1,100 @@
+import { createClient, SupabaseClient } from '@supabase/supabase-js';
+
+const supabaseUrl = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL || '';
+const supabaseKey = process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_SERVICE_KEY || '';
+
+// ── Lazy initialization ══════════════════════════════════════════
+// We defer createClient() until first use so that the server can start
+// and serve non-DB routes (health, 404) even when Supabase env vars
+// are not configured. DB routes will return a clear connection error.
+
+let _client: SupabaseClient | null = null;
+
+
+
+const NOT_CONFIGURED_RESULT = {
+  data: null,
+  error: {
+    message: 'Supabase is not configured. Set SUPABASE_URL and SUPABASE_SERVICE_KEY environment variables.',
+    details: '',
+    hint: '',
+    code: 'NOT_CONFIGURED',
+  },
+};
+
+function getClient(): SupabaseClient {
+  if (!_client) {
+    if (!supabaseUrl || !supabaseKey) {
+      console.warn(
+        '[supabase] NOT CONFIGURED — set SUPABASE_URL and SUPABASE_SERVICE_KEY. ' +
+        'DB routes will return errors until configured.'
+      );
+      _client = createMockClient();
+    } else {
+      _client = createClient(supabaseUrl, supabaseKey, {
+        auth: { autoRefreshToken: false, persistSession: false },
+      });
+    }
+  }
+  return _client;
+}
+
+/**
+ * Build a chainable query-like promise that always resolves to
+ * { data: null, error: NOT_CONFIGURED_ERR }, matching the shape
+ * that Supabase PostgrestQuery returns.
+ */
+function notConfiguredPromise(): any {
+  const p = Promise.resolve(NOT_CONFIGURED_RESULT);
+  // Make it chainable like PostgrestFilterBuilder
+  (p as any).select = () => notConfiguredPromise();
+  (p as any).insert = () => notConfiguredPromise();
+  (p as any).update = () => notConfiguredPromise();
+  (p as any).delete = () => notConfiguredPromise();
+  (p as any).eq = () => notConfiguredPromise();
+  (p as any).order = () => notConfiguredPromise();
+  (p as any).single = () => notConfiguredPromise();
+  (p as any).limit = () => notConfiguredPromise();
+  (p as any).then = p.then.bind(p);
+  (p as any).catch = p.catch.bind(p);
+  return p;
+}
+
+function createMockClient(): any {
+  return {
+    from: () => notConfiguredPromise(),
+    rpc: () => notConfiguredPromise(),
+    channel: () => ({ on: () => ({ subscribe: () => {} }) }),
+  };
+}
+
+/**
+ * Lazy-initialized Supabase admin client (service role).
+ * If Supabase env vars are not configured, returns a mock client that
+ * returns a clear error message from every query. The server will not
+ * crash — all DB routes will gracefully report the missing config.
+ * Never expose the service key to the frontend.
+ */
+export const supabaseAdmin: SupabaseClient = new Proxy({} as SupabaseClient, {
+  get(_target, prop, receiver) {
+    const client = getClient();
+    const value = Reflect.get(client, prop, receiver);
+    return typeof value === 'function' ? value.bind(client) : value;
+  },
+});
+
+/**
+ * Create a Supabase client scoped to the user's session.
+ * Use this when you have a verified auth token from the request.
+ */
+export function createSupabaseClient(accessToken: string): SupabaseClient {
+  if (!supabaseUrl || !supabaseKey) {
+    throw new Error(
+      'Supabase is not configured. Set SUPABASE_URL and SUPABASE_SERVICE_KEY environment variables.'
+    );
+  }
+  return createClient(supabaseUrl, supabaseKey, {
+    global: { headers: { Authorization: `Bearer ${accessToken}` } },
+    auth: { autoRefreshToken: false, persistSession: false },
+  });
+}
