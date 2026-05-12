@@ -6,6 +6,9 @@ import { messageRouter } from "./messages.js";
 import { faqRouter } from "./faqs.js";
 import { blogRouter } from "./blog.js";
 import { contentRouter } from "./content.js";
+import { clientRouter } from "./clients.js";
+import { projectRouter } from "./projects.js";
+import { prequalRouter } from "./prequalForms.js";
 
 export const apiRouter: Router = Router();
 
@@ -39,3 +42,14 @@ apiRouter.use("/faqs", faqRouter);
 
 // Blog posts (blog_posts table)
 apiRouter.use("/blog", blogRouter);
+
+// Prequalification forms (prequal_forms table — Book a Call flow)
+apiRouter.use("/prequal-forms", prequalRouter);
+
+// ── Client & Project management ────────────────────────────────
+
+// Client management (sprint_builds + user_profiles)
+apiRouter.use("/clients", clientRouter);
+
+// Project management (sprint_builds with milestones, payments, PRDs)
+apiRouter.use("/projects", projectRouter);
