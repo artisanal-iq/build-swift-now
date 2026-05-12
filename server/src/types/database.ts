@@ -261,6 +261,26 @@ export type UserProfileInsert = Pick<UserProfile, 'user_id' | 'full_name' | 'ema
   Partial<Pick<UserProfile, 'company' | 'avatar_url' | 'role' | 'sprint_build_id'>>;
 export type UserProfileUpdate = Partial<Pick<UserProfile, 'full_name' | 'company' | 'avatar_url' | 'sprint_build_id'>>;
 
+// ── project_requirements ──────────────────────────────────────────
+// Structured requirements per sprint build, supporting priority ordering.
+export interface ProjectRequirement {
+  id: string;
+  sprint_build_id: string;
+  title: string;
+  description: string | null;
+  priority: 'low' | 'medium' | 'high' | 'critical';
+  sort_order: number;
+  status: 'proposed' | 'approved' | 'in_progress' | 'completed' | 'cancelled';
+  created_at: DbTimestamptz;
+  updated_at: DbTimestamptz;
+}
+
+export type ProjectRequirementInsert = Pick<ProjectRequirement, 'sprint_build_id' | 'title'> &
+  Partial<Pick<ProjectRequirement, 'description' | 'priority' | 'sort_order' | 'status'>>;
+export type ProjectRequirementUpdate = Partial<
+  Pick<ProjectRequirement, 'title' | 'description' | 'priority' | 'sort_order' | 'status'>
+>;
+
 // ── Database schema map ──────────────────────────────────────────
 // Use this type to keep table references consistent.
 export interface Database {
@@ -278,4 +298,5 @@ export interface Database {
   payments: Payment;
   prd_documents: PrdDocument;
   user_profiles: UserProfile;
+  project_requirements: ProjectRequirement;
 }

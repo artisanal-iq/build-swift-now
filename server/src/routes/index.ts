@@ -9,6 +9,7 @@ import { contentRouter } from "./content.js";
 import { clientRouter } from "./clients.js";
 import { projectRouter } from "./projects.js";
 import { prequalRouter } from "./prequalForms.js";
+import { requirementRouter } from "./requirements.js";
 
 export const apiRouter: Router = Router();
 
@@ -45,6 +46,9 @@ apiRouter.use("/blog", blogRouter);
 
 // Prequalification forms (prequal_forms table — Book a Call flow)
 apiRouter.use("/prequal-forms", prequalRouter);
+
+// Project requirements (project_requirements table)
+apiRouter.use("/requirements", requirementRouter);
 
 // ── Client & Project management ────────────────────────────────
 
