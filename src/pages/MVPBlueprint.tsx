@@ -23,7 +23,8 @@ import {
   Zap,
   Mail,
   BookOpen,
-  Layers
+  Layers,
+  Bot
 } from 'lucide-react'
 
 type Step = 'hero' | 'success' | 'error'
