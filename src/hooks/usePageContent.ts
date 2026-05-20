@@ -9,9 +9,9 @@ export type PageContentKey =
   | 'faq'
 
 const defaultContent: Record<PageContentKey, string> = {
-  hero_headline: 'From Idea to App in 2 Weeks \u2014 for $2,000 Flat',
-  hero_subhead: 'We scope it, build it, and ship it. You get a working MVP, internal tool, or AI-powered app \u2014 fast.',
-  cta_start_label: 'Start My Build',
+  hero_headline: 'Production-Quality Software in 2 Weeks for $2,000',
+  hero_subhead: 'You have the vision. We build the app. Fixed scope, fixed price, zero management. You own the code.',
+  cta_start_label: 'Start Your Sprint Build',
   cta_call_label: 'Book a Free Scope Call',
   faq: ''
 }

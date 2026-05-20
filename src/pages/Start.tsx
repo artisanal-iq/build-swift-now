@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
+import SEO from '@/components/SEO'
 import { Form, FormField, FormItem, FormLabel, FormControl, FormDescription, FormMessage } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
@@ -127,7 +128,13 @@ export default function Start() {
   }
 
   return (
-    <div className="container mx-auto p-6 max-w-2xl">
+    <>
+      <SEO
+        title="Start Your Sprint Build — Get a Custom App in 2 Weeks for $2,000"
+        description="Tell us about your app idea. We'll scope it, build it, and deliver production-ready code in 14 days. Flat $2,000 fee. No surprises."
+        canonical="/start"
+      />
+      <div className="container mx-auto p-6 max-w-2xl">
       <h1 className="text-3xl font-bold">Start My Build</h1>
       <h2 className="text-lg text-muted-foreground mb-4">Step {step + 1}: {steps[step]}</h2>
       <Progress value={(step / (steps.length - 1)) * 100} className="mb-6" />
@@ -300,6 +307,7 @@ export default function Start() {
         </form>
       </Form>
     </div>
+    </>
   )
 }
 
