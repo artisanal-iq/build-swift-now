@@ -1,5 +1,6 @@
-import { describe, it } from "node:test";
+import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
+import { setup as mockSetup, teardown as mockTeardown } from "./mock-server.js";
 
 const PORT = process.env.TEST_PORT || "3456";
 const BASE_URL = `http://localhost:${PORT}`;
@@ -15,6 +16,8 @@ async function api(path, options = {}) {
 }
 
 describe("API endpoints", () => {
+  before(() => mockSetup());
+  after(() => mockTeardown());
   // ── Health ──────────────────────────────────────────────────────
   describe("GET /api/health", () => {
     it("should return ok status", async () => {

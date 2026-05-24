@@ -50,7 +50,7 @@ export function estimateReadingTime(markdown: string): number {
     .replace(/```[\s\S]*?```/g, '')    // remove code blocks
     .replace(/!\[.*?\]\(.*?\)/g, '')   // remove image markup
     .replace(/\[([^\]]*)\]\(.*?\)/g, '$1') // remove link URLs, keep text
-    .replace(/[#*`~>|_\-]/g, '')       // remove formatting chars
+    .replace(/[#*`~>|_-]/g, '')       // remove formatting chars
     .replace(/\n+/g, ' ')               // collapse newlines
 
   const wordCount = cleaned.split(/\s+/).filter(Boolean).length
@@ -65,7 +65,7 @@ export function generateExcerpt(markdown: string, maxLength = 160): string {
     .replace(/```[\s\S]*?```/g, '')
     .replace(/!\[.*?\]\(.*?\)/g, '')
     .replace(/\[([^\]]*)\]\(.*?\)/g, '$1')
-    .replace(/[#*`~>|_\-]/g, '')
+    .replace(/[#*`~>|_-]/g, '')
     .replace(/\n+/g, ' ')
     .trim()
 
