@@ -1,0 +1,64 @@
+name: Repository Setup
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+  checks: write
+  pull-requests: write
+  statuses: write
+  # GITHUB_TOKEN gets write-level access by default for the repo
+
+jobs:
+  setup:
+    name: Configure Branch Protection & Secrets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup branch protection for main
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # GITHUB_TOKEN has full admin access to the repo
+          echo "Setting branch protection on 'main'..."
+          gh api repos/${{ github.repository }}/branches/main/protection \
+            --method PUT \
+            --field required_status_checks='{"strict":true,"contexts":["lint","typecheck","test","build"]}' \
+            --field enforce_admins=true \
+            --field required_pull_request_reviews='{"required_approving_review_count":1,"dismiss_stale_reviews":true,"require_code_owner_reviews":true}' \
+            --field restrictions=null \
+            --silent && echo "✅ main branch protection enabled" || echo "❌ Failed on main"
+
+      - name: Setup branch protection for develop
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Create develop branch if it doesn't exist
+          gh api repos/${{ github.repository }}/git/refs \
+            --method POST \
+            --field ref='refs/heads/develop' \
+            --field sha='${{ github.sha }}' \
+            --silent 2>/dev/null && echo "✅ develop branch created" || echo "⚠️ develop branch may already exist"
+
+          echo "Setting branch protection on 'develop'..."
+          gh api repos/${{ github.repository }}/branches/develop/protection \
+            --method PUT \
+            --field required_status_checks='{"strict":true,"contexts":["lint","test"]}' \
+            --field enforce_admins=true \
+            --field required_pull_request_reviews='{"required_approving_review_count":1,"dismiss_stale_reviews":true}' \
+            --field restrictions=null \
+            --silent && echo "✅ develop branch protection enabled" || echo "❌ Failed on develop"
+
+      - name: Verify setup
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "=== Verification ==="
+          for branch in main develop; do
+            STATUS=$(gh api repos/${{ github.repository }}/branches/$branch/protection --jq '.required_status_checks.strict' 2>/dev/null || echo "NOT PROTECTED")
+            echo "$branch: $STATUS"
+          done
+          echo "✅ Repository setup complete"
