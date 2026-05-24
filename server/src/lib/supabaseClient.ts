@@ -8,7 +8,7 @@ const supabaseKey = process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_S
 // and serve non-DB routes (health, 404) even when Supabase env vars
 // are not configured. DB routes will return a clear connection error.
 
-let _client: SupabaseClient | null = null;
+let _client: SupabaseClient | MockClient | null = null;
 
 
 
@@ -22,7 +22,7 @@ const NOT_CONFIGURED_RESULT = {
   },
 };
 
-function getClient(): SupabaseClient {
+function getClient(): SupabaseClient | MockClient {
   if (!_client) {
     if (!supabaseUrl || !supabaseKey) {
       console.warn(
@@ -39,28 +39,39 @@ function getClient(): SupabaseClient {
   return _client;
 }
 
-/**
- * Build a chainable query-like promise that always resolves to
- * { data: null, error: NOT_CONFIGURED_ERR }, matching the shape
- * that Supabase PostgrestQuery returns.
- */
-function notConfiguredPromise(): any {
-  const p = Promise.resolve(NOT_CONFIGURED_RESULT);
-  // Make it chainable like PostgrestFilterBuilder
-  (p as any).select = () => notConfiguredPromise();
-  (p as any).insert = () => notConfiguredPromise();
-  (p as any).update = () => notConfiguredPromise();
-  (p as any).delete = () => notConfiguredPromise();
-  (p as any).eq = () => notConfiguredPromise();
-  (p as any).order = () => notConfiguredPromise();
-  (p as any).single = () => notConfiguredPromise();
-  (p as any).limit = () => notConfiguredPromise();
-  (p as any).then = p.then.bind(p);
-  (p as any).catch = p.catch.bind(p);
+// ── Chainable query types ────────────────────────────────────────────
+
+interface ChainableQuery<T> extends Promise<T> {
+  select: (...args: unknown[]) => ChainableQuery<T>;
+  insert: (...args: unknown[]) => ChainableQuery<T>;
+  update: (...args: unknown[]) => ChainableQuery<T>;
+  delete: (...args: unknown[]) => ChainableQuery<T>;
+  eq: (...args: unknown[]) => ChainableQuery<T>;
+  order: (...args: unknown[]) => ChainableQuery<T>;
+  single: (...args: unknown[]) => ChainableQuery<T>;
+  limit: (...args: unknown[]) => ChainableQuery<T>;
+}
+
+interface MockClient {
+  from: (table: string) => ChainableQuery<typeof NOT_CONFIGURED_RESULT>;
+  rpc: (fn: string) => ChainableQuery<typeof NOT_CONFIGURED_RESULT>;
+  channel: (name: string) => { on: (event: string, callback?: () => void) => { subscribe: () => void } };
+}
+
+function notConfiguredPromise(): ChainableQuery<typeof NOT_CONFIGURED_RESULT> {
+  const p = Promise.resolve(NOT_CONFIGURED_RESULT) as ChainableQuery<typeof NOT_CONFIGURED_RESULT>;
+  p.select = () => notConfiguredPromise();
+  p.insert = () => notConfiguredPromise();
+  p.update = () => notConfiguredPromise();
+  p.delete = () => notConfiguredPromise();
+  p.eq = () => notConfiguredPromise();
+  p.order = () => notConfiguredPromise();
+  p.single = () => notConfiguredPromise();
+  p.limit = () => notConfiguredPromise();
   return p;
 }
 
-function createMockClient(): any {
+function createMockClient(): MockClient {
   return {
     from: () => notConfiguredPromise(),
     rpc: () => notConfiguredPromise(),
