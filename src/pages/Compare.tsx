@@ -69,8 +69,8 @@ const CompareIndex = () => {
         canonical="/compare"
         schema={[
           breadcrumbListSchema([
-            { name: "Home", path: "/" },
-            { name: "Compare", path: "/compare" },
+            { name: "Home", url: "/" },
+            { name: "Compare", url: "/compare" },
           ]),
         ]}
       />
