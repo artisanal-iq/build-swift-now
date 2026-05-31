@@ -40,12 +40,32 @@ Standard operating procedures for delivering a SprintBuild. Follow these steps f
 
 If a production deploy has issues:
 
+### Vercel (Frontend SPA)
+
 ```bash
-# Step 1: Revert to previous deployment
-# (implementation varies by platform)
+# Step 1: Promote previous deployment in Vercel Dashboard
+#   https://vercel.com/artisanal-iq/sprintbuilds → Deployments → [good deploy] → Promote to Production
+
+# Or via Vercel CLI:
+npx vercel rollback --yes
 
 # Step 2: Verify health
-curl -f https://production-url.com/health
+curl -f https://sprintbuilds.vercel.app/health
+
+# Step 3: Notify client
+echo "Deploy rolled back. Investigating root cause."
+```
+
+### Docker (Self-hosted)
+
+```bash
+# Step 1: Revert to previous image tag
+docker compose down
+docker compose pull <service-name>  # pulls previous tag from GHCR
+docker compose up -d
+
+# Step 2: Verify health
+curl -f http://localhost:3001/api/health
 
 # Step 3: Notify client
 echo "Deploy rolled back. Investigating root cause."
@@ -54,6 +74,19 @@ echo "Deploy rolled back. Investigating root cause."
 ## Monitoring & Alerts
 
 - **Health endpoint** — every deployed service must expose `/health`
-- **Error tracking** — instrument with error reporting
-- **Uptime monitoring** — configure external monitoring
+  - Frontend: `https://sprintbuilds.vercel.app/health`
+  - Backend (Docker): `http://<host>:3001/api/health`
+- **Uptime monitoring** — Configure BetterUptime or similar for `https://sprintbuilds.vercel.app/health`
+- **Error tracking** — Instrument with Sentry or PostHog for client-side error monitoring
+- **CI/CD monitoring** — GitHub Actions sends status notifications on failure
 - **Alert response** — CTO responds within 30 min during business hours
+
+## Production Infrastructure Reference
+
+Complete infrastructure documentation is in [docs/production-infrastructure.md](./production-infrastructure.md):
+
+- Vercel project setup and environment variables
+- Supabase configuration and database management
+- CI/CD pipeline details
+- Security protections and recommendations
+- Troubleshooting guide
